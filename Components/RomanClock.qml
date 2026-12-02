@@ -6,24 +6,33 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 
+import "clocklogic.js" as ClockLogic
+
 Item {
     id: romanClock
-    
+
     width: parent.width / 2
     height: width
-    
-    property var romanNumerals: ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
+
+    property var romanNumerals: ClockLogic.romanNumerals
     property int currentHour: 0
     property int currentMinute: 0
     property int currentSeconds: 0
-    
+
+    // Numerals sit this far in from the face edge.
+    property int numeralInset: 40
+
+    // Visible on the theme's (dark) background; seconds hand keeps a distinct accent.
+    property color clockColor: config.TimeTextColor
+    property color secondsColor: config.HighlightBackgroundColor || "red"
+
     function updateTime() {
         var now = new Date()
         currentHour = now.getHours() % 12
         currentMinute = now.getMinutes()
         currentSeconds = now.getSeconds()
     }
-    
+
     // Clock face circle
     Rectangle {
         id: clockFace
@@ -32,28 +41,28 @@ Item {
         height: width
         radius: width / 2
         color: "transparent"
-        border.color: "black"
+        border.color: romanClock.clockColor
         border.width: 3
-        
+
         // Roman numerals around the circle
         Repeater {
             model: 12
             Label {
-                property real angle: (index * 30 - 90) * Math.PI / 180
-                property real radius: clockFace.width / 2 - 40
-                
-                x: clockFace.width / 2 + radius * Math.cos(angle) - width / 2
-                y: clockFace.height / 2 + radius * Math.sin(angle) - height / 2
-                
-                text: romanNumerals[index]
+                id: numeralLabel
+                property var pos: ClockLogic.numeralPos(index, clockFace.width, clockFace.height,
+                                                        romanClock.numeralInset, width, height)
+                x: pos.x
+                y: pos.y
+
+                text: romanClock.romanNumerals[index]
                 font.pointSize: root.font.pointSize * 1.2
                 font.bold: true
-                color: "black"
+                color: romanClock.clockColor
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
         }
-        
+
         // Hour hand
         Rectangle {
             id: hourHand
@@ -61,20 +70,20 @@ Item {
             y: clockFace.height / 2 - height
             width: 4
             height: clockFace.width * 0.25
-            color: "black"
+            color: romanClock.clockColor
             transformOrigin: Item.Bottom
-            rotation: (currentHour * 30) + (currentMinute * 0.5)
-            
+            rotation: ClockLogic.hourHandRotation(romanClock.currentHour, romanClock.currentMinute)
+
             Rectangle {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: parent.height / 4
                 width: parent.width * 1.8
                 height: parent.width * 1.8
                 radius: width / 2
-                color: "black"
+                color: romanClock.clockColor
             }
         }
-        
+
         // Minute hand
         Rectangle {
             id: minuteHand
@@ -82,11 +91,11 @@ Item {
             y: clockFace.height / 2 - height
             width: 2
             height: clockFace.width * 0.35
-            color: "black"
+            color: romanClock.clockColor
             transformOrigin: Item.Bottom
-            rotation: currentMinute * 6
+            rotation: ClockLogic.minuteHandRotation(romanClock.currentMinute)
         }
-        
+
         // Seconds hand
         Rectangle {
             id: secondsHand
@@ -94,39 +103,38 @@ Item {
             y: clockFace.height / 2 - height
             width: 1
             height: clockFace.width * 0.4
-            color: "red"
+            color: romanClock.secondsColor
             transformOrigin: Item.Bottom
-            rotation: currentSeconds * 6
+            rotation: ClockLogic.secondsHandRotation(romanClock.currentSeconds)
         }
-        
+
         // Center dot
         Rectangle {
             anchors.centerIn: parent
             width: 8
             height: 8
             radius: 4
-            color: "black"
+            color: romanClock.clockColor
         }
     }
-    
+
     // Digital time display below clock
     Label {
         id: digitalTime
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: clockFace.bottom
         anchors.topMargin: 20
-        
+
         font.pointSize: root.font.pointSize * 2
         font.bold: true
-        // color: config.DateTextColor
-        color: "black"
+        color: romanClock.clockColor
         renderType: Text.QtRendering
-        
+
         function updateDigitalTime() {
             text = new Date().toLocaleTimeString(Qt.locale(config.Locale), config.HourFormat == "long" ? Locale.LongFormat : config.HourFormat !== "" ? config.HourFormat : Locale.ShortFormat)
         }
     }
-    
+
     Timer {
         interval: 1000
         repeat: true
@@ -136,7 +144,7 @@ Item {
             digitalTime.updateDigitalTime()
         }
     }
-    
+
     Component.onCompleted: {
         updateTime()
         digitalTime.updateDigitalTime()
