@@ -10,14 +10,9 @@
 ## Install
 
 
-```
+```bash
 paru -s nvidia-open
 ```
-
-```
-paru -s layer-shell-qt5
-```
-
 
 ```bash
 paru -S sddm qt6 qt6-svg qt6-virtualkeyboard qt6-multimedia-ffmpeg
