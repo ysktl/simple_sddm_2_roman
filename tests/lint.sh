@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Layer 3 — static analysis with Qt6 qmllint.
+# Layer 3 — static analysis: qmllint, theme.conf, shell scripts and workflows.
 #
 # The theme's components reference SDDM-injected globals (config, sddm, root, ...)
 # that qmllint cannot resolve, so [unqualified] is disabled; a few other categories
@@ -12,7 +12,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$REPO_DIR"
 
-files=(Main.qml Components/*.qml)
+files=(theme/Main.qml theme/Components/*.qml theme/Components/*.js)
 
 # Noise to silence, and real-breakage categories promoted to hard errors.
 flags=(
@@ -33,7 +33,7 @@ for f in "${files[@]}"; do
     out="$(qt6 qmllint "${flags[@]}" "$f" 2>&1 | strip_locale_noise)" || status=$?
     if [ $status -ne 0 ]; then
         echo "FAIL  $f"
-        echo "$out" | sed 's/^/      /'
+        printf '%s\n' "$out" | indent
         rc=1
     elif [ -n "$out" ]; then
         echo "warn  $f (non-fatal)"
@@ -41,6 +41,27 @@ for f in "${files[@]}"; do
         echo "ok    $f"
     fi
 done
+
+echo "== theme.conf =="
+bash "$TESTS_DIR/config.sh" || rc=1
+
+# Optional on a developer machine, mandatory in CI.
+lint_with() {
+    local tool="$1"
+    if command -v "$tool" >/dev/null 2>&1; then
+        echo "== $tool =="
+        "$@" || rc=1
+    elif [ -n "${CI:-}" ]; then
+        echo "FAIL  $tool is not installed"
+        rc=1
+    else
+        echo "skip  $tool is not installed"
+    fi
+}
+scripts=(scripts/*.sh tests/*.sh)
+lint_with shellcheck -x -P SCRIPTDIR "${scripts[@]}"
+lint_with shfmt -d -i 4 -ci "${scripts[@]}"
+lint_with actionlint .github/workflows/*.yml
 
 if [ $rc -eq 0 ]; then
     echo "lint: OK"

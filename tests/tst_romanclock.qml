@@ -7,7 +7,8 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtTest 1.15
 
-import "../Components"
+import "../theme/Components"
+import "../theme/Components/palette.js" as Palette
 import "mocks/mockconfig.js" as MockConfig
 
 // File root doubles as the components' `root`: RomanClock reads root.font and
@@ -16,6 +17,7 @@ Pane {
     id: root
     font.pointSize: 13
     property var config: MockConfig.values
+    property var colors: Palette.fromConfig(config)
 
     RomanClock {
         id: clock
@@ -46,16 +48,23 @@ Pane {
             verify(String(clock.clockColor) !== "#000000")
         }
 
+        function test_colorsFollowThePalette() {
+            var saved = root.colors
+            root.colors = Object.assign({}, saved, { TimeTextColor: "#123456" })
+            compare(String(clock.clockColor), "#123456")
+            root.colors = saved
+        }
+
         function test_secondsColorFallback() {
             // When HighlightBackgroundColor is empty, seconds hand falls back to red.
-            var saved = root.config.HighlightBackgroundColor
-            root.config.HighlightBackgroundColor = ""
+            var saved = root.colors
+            root.colors = Object.assign({}, root.colors, { HighlightBackgroundColor: "" })
             var probe = Qt.createQmlObject(
-                'import QtQuick; import "../Components"; RomanClock { width: 100 }',
+                'import QtQuick; import "../theme/Components"; RomanClock { width: 100 }',
                 root, "probe.qml")
             compare(String(probe.secondsColor), "#ff0000")
             probe.destroy()
-            root.config.HighlightBackgroundColor = saved
+            root.colors = saved
         }
     }
 }

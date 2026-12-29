@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Arch ships the Qt 6 and SDDM versions the theme targets.
+    container: archlinux:latest
+    steps:
+      - name: Install tools
+        run: >
+          pacman -Syu --noconfirm --needed
+          git diffutils sddm qt6-declarative qt6-5compat qt6-svg qt6-virtualkeyboard
+          qt6-multimedia qt6-multimedia-ffmpeg ffmpeg
+          xorg-server-xvfb xorg-xauth mesa ttf-dejavu
+          shellcheck shfmt actionlint
+      - uses: actions/checkout@v4
+      - name: Lint and syntax
+        run: bash tests/lint.sh
+      - name: Component load
+        if: ${{ !cancelled() }}
+        run: bash tests/smoke.sh
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: bash tests/unit.sh
+      - name: Installer
+        if: ${{ !cancelled() }}
+        run: bash tests/install.sh
+      - name: Render in the greeter
+        if: ${{ !cancelled() }}
+        run: bash tests/render.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: greeter
+          path: tests/out/
+          if-no-files-found: ignore

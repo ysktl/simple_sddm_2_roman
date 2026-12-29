@@ -11,7 +11,9 @@ REPO_DIR="$(cd "$TESTS_DIR/.." && pwd)"
 # a legacy qmllint 1.0 may shadow it in /usr/bin).
 QT6BIN=""
 for d in /usr/lib/qt6/bin /usr/lib/qt/bin; do
-    if [ -x "$d/qmllint" ]; then QT6BIN="$d"; break; fi
+    if [ -x "$d/qmllint" ]; then
+        QT6BIN="$d"; break
+    fi
 done
 
 qt6() {
@@ -27,6 +29,24 @@ qt6() {
 
 QML_IMPORT_PATH_DIR="/usr/lib/qt6/qml"
 [ -d "$QML_IMPORT_PATH_DIR" ] || QML_IMPORT_PATH_DIR="/usr/lib/qt/qml"
+
+indent() {
+    sed 's/^/      /'
+}
+
+# Mock of the `config` object SDDM injects, generated so it cannot drift from
+# theme.conf. A JS object, because QML property names cannot start uppercase.
+write_mockconfig() {
+    local out="$TESTS_DIR/mocks/mockconfig.js"
+    {
+        echo "// Generated from theme/theme.conf by tests/lib.sh."
+        echo ".pragma library"
+        echo "var values = {"
+        sed -nE 's/^([A-Za-z]+)=(".*")$/    "\1": \2,/p' "$REPO_DIR/theme/theme.conf"
+        echo "};"
+    } >"$out.$$"
+    mv "$out.$$" "$out"
+}
 
 # Headless + make Qt actually print QML errors (some sandboxes hide stderr unless
 # forced), and avoid the noisy non-UTF-8 locale notice.
