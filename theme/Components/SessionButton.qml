@@ -48,11 +48,11 @@ Item {
                 text: model.name
                 font.pointSize: root.font.pointSize * 0.8
                 font.family: root.font.family
-                color: config.DropdownTextColor
+                color: root.colors.DropdownTextColor
             }
             
             background: Rectangle {
-                color: selectSession.highlightedIndex === index ? config.DropdownSelectedBackgroundColor : "transparent"
+                color: selectSession.highlightedIndex === index ? root.colors.DropdownSelectedBackgroundColor : "transparent"
             }
         }
 
@@ -66,7 +66,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             
             text: (config.TranslateSessionSelection || "Session") + " (" + selectSession.currentText + ")"
-            color: config.SessionButtonTextColor
+            color: root.colors.SessionButtonTextColor
             font.pointSize: root.font.pointSize * 0.8
             font.family: root.font.family
 
@@ -100,7 +100,7 @@ Item {
 
             background: Rectangle {
                 radius: config.RoundCorners / 2
-                color: config.DropdownBackgroundColor
+                color: root.colors.DropdownBackgroundColor
                 layer.enabled: true
             }
 
@@ -115,7 +115,7 @@ Item {
                 when: selectSession.down
                 PropertyChanges {
                     target: displayedItem
-                    color: Qt.darker(config.HoverSessionButtonTextColor, 1.1)
+                    color: Qt.darker(root.colors.HoverSessionButtonTextColor, 1.1)
                 }
             },
             State {
@@ -123,7 +123,7 @@ Item {
                 when: selectSession.hovered
                 PropertyChanges {
                     target: displayedItem
-                    color: Qt.lighter(config.HoverSessionButtonTextColor, 1.1)
+                    color: Qt.lighter(root.colors.HoverSessionButtonTextColor, 1.1)
                 }
             },
             State {
@@ -131,7 +131,7 @@ Item {
                 when: selectSession.visualFocus
                 PropertyChanges {
                     target: displayedItem
-                    color: config.HoverSessionButtonTextColor
+                    color: root.colors.HoverSessionButtonTextColor
                 }
             }
         ]

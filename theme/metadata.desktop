@@ -1,15 +1,15 @@
 [SddmGreeterTheme]
-Name=sddm-astronaut-theme
-Description=sddm-astronaut-theme
-Author=keyitdev
-Website=https://github.com/Keyitdev/sddm-astronaut-theme
+Name=simple_sddm_2_roman
+Description=Login theme with a roman clock and colors that follow the background
+Author=ysktl, based on work by keyitdev and LinuxBeginnings
+Website=https://github.com/ysktl/simple_sddm_2_roman
 License=GPL-3.0-or-later
 Type=sddm-theme
 Version=1.3
 ConfigFile=theme.conf
-Screenshot=Previews/astronaut.png
+Screenshot=preview.jpg
 MainScript=Main.qml
 TranslationsDirectory=translations
-Theme-Id=sddm-astronaut-theme
+Theme-Id=simple_sddm_2_roman
 Theme-API=2.0
 QtVersion=6

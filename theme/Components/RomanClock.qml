@@ -20,11 +20,11 @@ Item {
     property int currentSeconds: 0
 
     // Numerals sit this far in from the face edge.
-    property int numeralInset: 40
+    property int numeralInset: config.ClockNumeralInset
 
     // Visible on the theme's (dark) background; seconds hand keeps a distinct accent.
-    property color clockColor: config.TimeTextColor
-    property color secondsColor: config.HighlightBackgroundColor || "red"
+    property color clockColor: root.colors.TimeTextColor
+    property color secondsColor: root.colors.HighlightBackgroundColor || "red"
 
     function updateTime() {
         var now = new Date()
@@ -37,12 +37,12 @@ Item {
     Rectangle {
         id: clockFace
         anchors.centerIn: parent
-        width: Math.min(parent.width, parent.height) * 0.8
+        width: Math.min(parent.width, parent.height) * config.ClockSize
         height: width
         radius: width / 2
         color: "transparent"
         border.color: romanClock.clockColor
-        border.width: 3
+        border.width: config.ClockBorderWidth
 
         // Roman numerals around the circle
         Repeater {

@@ -31,7 +31,7 @@ Item {
             text: config.TranslateVirtualKeyboardButtonOff || "Virtual Keyboard (off)"
             font.pointSize: root.font.pointSize * 0.8
             font.family: root.font.family
-            color: parent.visualFocus ? config.HoverVirtualKeyboardButtonTextColor : config.VirtualKeyboardButtonTextColor
+            color: parent.visualFocus ? root.colors.HoverVirtualKeyboardButtonTextColor : root.colors.VirtualKeyboardButtonTextColor
         }
 
         background: Rectangle {
@@ -46,7 +46,7 @@ Item {
                 PropertyChanges {
                     target: virtualKeyboardButtonText
                     text: config.TranslateVirtualKeyboardButtonOn || "Virtual Keyboard (on)"
-                    color: config.HoverVirtualKeyboardButtonTextColor
+                    color: root.colors.HoverVirtualKeyboardButtonTextColor
                 }
             },
             State {
@@ -63,7 +63,7 @@ Item {
                 PropertyChanges {
                     target: virtualKeyboardButtonText
                     text: config.TranslateVirtualKeyboardButtonOff || "Virtual Keyboard (off)"
-                    color: config.HoverVirtualKeyboardButtonTextColor
+                    color: root.colors.HoverVirtualKeyboardButtonTextColor
                 }
             }
         ]
