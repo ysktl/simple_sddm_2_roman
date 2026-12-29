@@ -1,38 +1,30 @@
 #!/usr/bin/env bash
-# One-command test entry point: runs all three layers and reports a summary.
-# Exits nonzero if any layer fails.
+# One-command test entry point. Runs all layers at the same time and exits
+# nonzero if any of them fails.
 #
 #   bash tests/run.sh
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
+layers=(lint smoke unit install render)
+logs="$(mktemp -d)"
+trap 'rm -rf "$logs"' EXIT
+
+pids=()
+for layer in "${layers[@]}"; do
+    bash "$TESTS_DIR/$layer.sh" >"$logs/$layer" 2>&1 &
+    pids+=($!)
+done
+
 fail=0
-run_layer() {
-    local name="$1"; shift
-    echo
-    echo "########## $name ##########"
-    if "$@"; then
-        echo ">> $name: PASS"
-    else
-        echo ">> $name: FAIL"
-        fail=1
-    fi
-}
-
-# Layer 1 — pure-logic + component unit tests (QtTest / qmltestrunner).
-unit_tests() {
-    local rc=0
-    for t in "$TESTS_DIR"/tst_*.qml; do
-        echo "-- qmltestrunner $(basename "$t")"
-        qt6 qmltestrunner -input "$t" 2>&1 | strip_locale_noise
-        [ "${PIPESTATUS[0]}" -eq 0 ] || rc=1
-    done
-    return $rc
-}
-
-run_layer "Layer 3: static lint"   bash "$TESTS_DIR/lint.sh"
-run_layer "Layer 2: load smoke"    bash "$TESTS_DIR/smoke.sh"
-run_layer "Layer 1: unit tests"    unit_tests
+for i in "${!layers[@]}"; do
+    result=PASS
+    wait "${pids[$i]}" || result=FAIL
+    [ "$result" = PASS ] || fail=1
+    printf '\n########## %s ##########\n' "${layers[$i]}"
+    cat "$logs/${layers[$i]}"
+    echo ">> ${layers[$i]}: $result"
+done
 
 echo
 if [ $fail -eq 0 ]; then

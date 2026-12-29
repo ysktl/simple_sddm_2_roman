@@ -3,7 +3,7 @@
 import QtQuick 2.15
 import QtTest 1.15
 
-import "../Components/clocklogic.js" as CL
+import "../theme/Components/clocklogic.js" as CL
 
 TestCase {
     name: "ClockLogic"

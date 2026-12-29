@@ -10,6 +10,7 @@ import QtQuick.Effects
 import QtMultimedia
 
 import "Components"
+import "Components/palette.js" as Palette
 
 Pane {
     id: root
@@ -21,15 +22,18 @@ Pane {
     LayoutMirroring.enabled: config.RightToLeftLayout == "true" ? true : Qt.application.layoutDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
-    palette.window: config.BackgroundColor
-    palette.highlight: config.HighlightBackgroundColor
-    palette.highlightedText: config.HighlightTextColor
-    palette.buttonText: config.HoverSystemButtonsIconsColor
+    palette.window: root.colors.BackgroundColor
+    palette.highlight: root.colors.HighlightBackgroundColor
+    palette.highlightedText: root.colors.HighlightTextColor
+    palette.buttonText: root.colors.HoverSystemButtonsIconsColor
 
     font.family: config.Font
     font.pointSize: config.FontSize !== "" ? config.FontSize : parseInt(height / 80) || 13
     
     focus: true
+
+    readonly property var adapted: sampler.item ? sampler.item.result : null
+    readonly property var colors: adapted ? adapted.colors : Palette.fromConfig(config)
 
     property bool leftleft: config.HaveFormBackground == "true" &&
                             config.PartialBlur == "false" &&
@@ -65,7 +69,7 @@ Pane {
             width: parent.width
             anchors.fill: parent
             z: 1
-            color: config.DimBackgroundColor
+            color: root.colors.DimBackgroundColor
             opacity: config.DimBackground
         }
 
@@ -76,16 +80,17 @@ Pane {
             anchors.centerIn: form
             z: 1
 
-            color: config.FormBackgroundColor
-            visible: config.HaveFormBackground == "true" ? true : false
-            opacity: config.PartialBlur == "true" ? 0.3 : 1
+            color: root.colors.FormBackgroundColor
+            visible: opacity > 0
+            opacity: Math.max(config.HaveFormBackground != "true" ? 0 : config.PartialBlur == "true" ? 0.3 : 1,
+                              root.adapted ? root.adapted.scrim : 0)
         }
 
         LoginForm {
             id: form
 
             height: parent.height
-            width: parent.width / 2.5
+            width: parent.width * config.FormWidth
             anchors.left: config.FormPosition == "left" ? parent.left : undefined
             anchors.horizontalCenter: config.FormPosition == "center" ? parent.horizontalCenter : undefined
             anchors.right: config.FormPosition == "right" ? parent.right : undefined
@@ -96,7 +101,6 @@ Pane {
             id: virtualKeyboard
             source: "Components/VirtualKeyboard.qml"
 
-            // x * 0.4 = x / 2.5
             width: config.KeyboardSize == "" ? parent.width * 0.4 : parent.width * config.KeyboardSize
             anchors.bottom: parent.bottom
             anchors.left: config.VirtualKeyboardPosition == "left" ? parent.left : undefined;
@@ -245,6 +249,19 @@ Pane {
                 else{
                     backgroundImage.source = config.Background
                 }
+            }
+        }
+
+        Loader {
+            id: sampler
+
+            active: config.AdaptiveColors == "true"
+            sourceComponent: BackgroundSampler {
+                source: backgroundImage
+                panel: form
+                ready: backgroundImage.status == Image.Ready || player.playing
+                moving: player.playing || backgroundImage.frameCount > 1 && !backgroundImage.paused
+                targetContrast: Number(config.AdaptiveContrast)
             }
         }
 

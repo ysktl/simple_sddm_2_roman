@@ -10,7 +10,8 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 
-import "../../Components"
+import "../../theme/Components"
+import "../../theme/Components/palette.js" as Palette
 import "mockconfig.js" as MockConfig
 
 Pane {
@@ -27,6 +28,7 @@ Pane {
     // config must be a plain JS object: its keys are uppercase-initial, which a
     // QML-declared property name cannot be (SDDM's real config is a C++ object).
     property var config: MockConfig.values
+    property var colors: Palette.fromConfig(config)
 
     property QtObject sddm: QtObject {
         signal loginSucceeded()

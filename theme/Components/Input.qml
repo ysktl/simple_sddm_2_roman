@@ -32,7 +32,7 @@ Column {
             text: failed ? config.TranslateLoginFailedWarning || textConstants.loginFailed + "!" : keyboard.capsLock ? config.TranslateCapslockWarning || textConstants.capslockWarning : null
             font.pointSize: root.font.pointSize * 0.8
             font.italic: true
-            color: config.WarningColor
+            color: root.colors.WarningColor
             opacity: 0
             
             states: [
@@ -110,11 +110,11 @@ Column {
                     font.pointSize: root.font.pointSize * 0.8
                     font.capitalization: Font.AllLowercase
                     font.family: root.font.family
-                    color: config.DropdownTextColor
+                    color: root.colors.DropdownTextColor
                 }
                 
                 background: Rectangle {
-                    color: selectUser.highlightedIndex === index ? config.DropdownSelectedBackgroundColor : "transparent"
+                    color: selectUser.highlightedIndex === index ? root.colors.DropdownSelectedBackgroundColor : "transparent"
                 }
             }
 
@@ -130,7 +130,7 @@ Column {
                 icon.height: parent.height * 0.25
                 icon.width: parent.height * 0.25
                 enabled: false
-                icon.color: config.UserIconColor
+                icon.color: root.colors.UserIconColor
                 icon.source: Qt.resolvedUrl("../Assets/User.svg")
                     
                 background: Rectangle {
@@ -165,7 +165,7 @@ Column {
 
                 background: Rectangle {
                     radius: config.RoundCorners / 2
-                    color: config.DropdownBackgroundColor
+                    color: root.colors.DropdownBackgroundColor
                     layer.enabled: true
                 }
 
@@ -180,7 +180,7 @@ Column {
                     when: selectUser.down
                     PropertyChanges {
                         target: usernameIcon
-                        icon.color: Qt.lighter(config.HoverUserIconColor, 1.1)
+                        icon.color: Qt.lighter(root.colors.HoverUserIconColor, 1.1)
                     }
                 },
                 State {
@@ -188,7 +188,7 @@ Column {
                     when: selectUser.hovered
                     PropertyChanges {
                         target: usernameIcon
-                        icon.color: Qt.lighter(config.HoverUserIconColor, 1.2)
+                        icon.color: Qt.lighter(root.colors.HoverUserIconColor, 1.2)
                     }
                 },
                 State {
@@ -196,7 +196,7 @@ Column {
                     when: selectUser.activeFocus
                     PropertyChanges {
                         target: usernameIcon
-                        icon.color: config.HoverUserIconColor
+                        icon.color: root.colors.HoverUserIconColor
                     }
                 }
             ]
@@ -221,11 +221,11 @@ Column {
             z: 1
 
             text: config.ForceLastUser == "true" ? selectUser.currentText : null
-            color: config.LoginFieldTextColor
+            color: root.colors.LoginFieldTextColor
             font.bold: true
             font.capitalization: config.AllowUppercaseLettersInUsernames == "false" ? Font.AllLowercase : Font.MixedCase
             placeholderText: config.TranslatePlaceholderUsername || textConstants.userName
-            placeholderTextColor: config.PlaceholderTextColor
+            placeholderTextColor: root.colors.PlaceholderTextColor
             selectByMouse: true
             renderType: Text.QtRendering
             
@@ -235,8 +235,8 @@ Column {
             }
 
             background: Rectangle {
-                color: config.LoginFieldBackgroundColor
-                opacity: 0.2
+                color: root.colors.LoginFieldBackgroundColor
+                opacity: config.FieldOpacity
                 border.color: "transparent"
                 border.width: parent.activeFocus ? 2 : 1
                 radius: config.RoundCorners || 0
@@ -251,11 +251,11 @@ Column {
                     when: username.activeFocus
                     PropertyChanges {
                         target: username.background
-                        border.color: config.HighlightBorderColor
+                        border.color: root.colors.HighlightBorderColor
                     }
                     PropertyChanges {
                         target: username
-                        color: Qt.lighter(config.LoginFieldTextColor, 1.15)
+                        color: Qt.lighter(root.colors.LoginFieldTextColor, 1.15)
                     }
                 }
             ]
@@ -281,7 +281,7 @@ Column {
             
             icon.height: parent.height * 0.25
             icon.width: parent.height * 0.25
-            icon.color: config.PasswordIconColor
+            icon.color: root.colors.PasswordIconColor
             icon.source: Qt.resolvedUrl("../Assets/Password2.svg")
 
             background: Rectangle {
@@ -296,7 +296,7 @@ Column {
                     PropertyChanges {
                         target: passwordIcon
                         icon.source: Qt.resolvedUrl("../Assets/Password.svg")
-                        icon.color: config.HoverPasswordIconColor
+                        icon.color: root.colors.HoverPasswordIconColor
                     }
                 },
                 State {
@@ -305,7 +305,7 @@ Column {
                     PropertyChanges {
                         target: passwordIcon
                         icon.source: Qt.resolvedUrl("../Assets/Password.svg")
-                        icon.color: config.HoverPasswordIconColor
+                        icon.color: root.colors.HoverPasswordIconColor
                     }
                 },
                 State {
@@ -322,7 +322,7 @@ Column {
                     PropertyChanges {
                         target: passwordIcon
                         icon.source: Qt.resolvedUrl("../Assets/Password2.svg")
-                        icon.color: config.HoverPasswordIconColor
+                        icon.color: root.colors.HoverPasswordIconColor
                     }
                 },
                 State {
@@ -331,7 +331,7 @@ Column {
                     PropertyChanges {
                         target: passwordIcon
                         icon.source: Qt.resolvedUrl("../Assets/Password2.svg")
-                        icon.color: config.HoverPasswordIconColor
+                        icon.color: root.colors.HoverPasswordIconColor
                     }
                 }
             ]
@@ -352,19 +352,19 @@ Column {
             horizontalAlignment: TextInput.AlignHCenter
             
             font.bold: true
-            color: config.PasswordFieldTextColor
+            color: root.colors.PasswordFieldTextColor
             focus: config.PasswordFocus == "true" ? true : false
             echoMode: passwordIcon.checked ? TextInput.Normal : TextInput.Password
             placeholderText: config.TranslatePlaceholderPassword || textConstants.password
-            placeholderTextColor: config.PlaceholderTextColor
+            placeholderTextColor: root.colors.PlaceholderTextColor
             passwordCharacter: "•"
             passwordMaskDelay: config.HideCompletePassword == "true" ? undefined : 1000
             renderType: Text.QtRendering
             selectByMouse: true
             
             background: Rectangle {
-                color: config.PasswordFieldBackgroundColor
-                opacity: 0.2
+                color: root.colors.PasswordFieldBackgroundColor
+                opacity: config.FieldOpacity
                 border.color: "transparent"
                 border.width: parent.activeFocus ? 2 : 1
                 radius: config.RoundCorners || 0
@@ -379,11 +379,11 @@ Column {
                 when: password.activeFocus
                 PropertyChanges {
                     target: password.background
-                    border.color: config.HighlightBorderColor
+                    border.color: root.colors.HighlightBorderColor
                 }
                 PropertyChanges {
                     target: password
-                    color: Qt.lighter(config.LoginFieldTextColor, 1.15)
+                    color: Qt.lighter(root.colors.LoginFieldTextColor, 1.15)
                 }
             }
         ]
@@ -427,7 +427,7 @@ Column {
                 font.bold: true
                 font.pointSize: root.font.pointSize
                 font.family: root.font.family
-                color: config.LoginButtonTextColor
+                color: root.colors.LoginButtonTextColor
                 text: parent.text
                 opacity: 0.5
             }
@@ -435,7 +435,7 @@ Column {
             background: Rectangle {
                 id: buttonBackground
 
-                color: config.LoginButtonBackgroundColor
+                color: root.colors.LoginButtonBackgroundColor
                 opacity: 0.2
                 radius: config.RoundCorners || 0
             }
@@ -446,7 +446,7 @@ Column {
                     when: loginButton.down
                     PropertyChanges {
                         target: buttonBackground
-                        color: Qt.darker(config.LoginButtonBackgroundColor, 1.1)
+                        color: Qt.darker(root.colors.LoginButtonBackgroundColor, 1.1)
                         opacity: 1
                     }
                     PropertyChanges {
@@ -458,7 +458,7 @@ Column {
                     when: loginButton.hovered
                     PropertyChanges {
                         target: buttonBackground
-                        color: Qt.lighter(config.LoginButtonBackgroundColor, 1.15)
+                        color: Qt.lighter(root.colors.LoginButtonBackgroundColor, 1.15)
                         opacity: 1
                     }
                     PropertyChanges {
@@ -471,7 +471,7 @@ Column {
                     when: loginButton.activeFocus
                     PropertyChanges {
                         target: buttonBackground
-                        color: Qt.lighter(config.LoginButtonBackgroundColor, 1.2)
+                        color: Qt.lighter(root.colors.LoginButtonBackgroundColor, 1.2)
                         opacity: 1
                     }
                     PropertyChanges {
@@ -484,7 +484,7 @@ Column {
                     when: loginButton.enabled
                     PropertyChanges {
                         target: buttonBackground;
-                        color: config.LoginButtonBackgroundColor;
+                        color: root.colors.LoginButtonBackgroundColor;
                         opacity: 1
                     }
                     PropertyChanges {

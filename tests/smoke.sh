@@ -15,6 +15,7 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
+write_mockconfig
 harness="$TESTS_DIR/mocks/Harness.qml"
 echo "== smoke: loading $harness =="
 
@@ -26,6 +27,6 @@ if [ $status -eq 0 ]; then
     exit 0
 else
     echo "smoke: FAILED (exit $status)"
-    echo "$out" | sed 's/^/      /'
+    printf '%s\n' "$out" | indent
     exit 1
 fi

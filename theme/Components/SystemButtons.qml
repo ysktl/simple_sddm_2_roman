@@ -32,8 +32,8 @@ RowLayout {
             icon.source: modelData ? Qt.resolvedUrl("../Assets/" + modelData[0] + ".svg") : ""
             icon.height: 2 * Math.round((root.font.pointSize * 3) / 2)
             icon.width: 2 * Math.round((root.font.pointSize * 3) / 2)
-            icon.color: config.SystemButtonsIconsColor
-            palette.buttonText: config.SystemButtonsIconsColor
+            icon.color: root.colors.SystemButtonsIconsColor
+            palette.buttonText: root.colors.SystemButtonsIconsColor
             display: AbstractButton.TextUnderIcon
             visible: config.HideSystemButtons != "true" && (config.BypassSystemButtonsChecks == "true" ? 1 : modelData[2])
             hoverEnabled: true
